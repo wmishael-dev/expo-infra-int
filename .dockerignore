@@ -1,0 +1,12 @@
+.git
+.venv
+__pycache__/
+Dockerfile
+
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+terraform/

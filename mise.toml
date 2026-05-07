@@ -1,0 +1,7 @@
+[env]
+TENV_AUTO_INSTALL = "true"
+
+[tools]
+"aqua:tofuutils/tenv" = "4.9.0"
+gcloud = "542.0.0"
+uv = "0.9.27"

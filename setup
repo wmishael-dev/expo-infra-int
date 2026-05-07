@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+configure_gcloud=false
+for arg in "$@"; do
+  case "$arg" in
+    --configure-gcloud) configure_gcloud=true ;;
+    -h|--help)
+      echo "Usage: ./setup [OPTIONS]"
+      echo ""
+      echo "Sets up the local environment for the interview project."
+      echo ""
+      echo "Options:"
+      echo "  --configure-gcloud  Set the active GCP project and quota project"
+      echo "  -h, --help          Show this help message"
+      exit 0
+      ;;
+    *) echo "Unknown option: $arg" >&2; exit 1 ;;
+  esac
+done
+
+missing=()
+for cmd in gcloud terraform docker uv; do
+  if ! command -v "$cmd" &>/dev/null; then
+    missing+=("$cmd")
+  fi
+done
+
+if [[ " ${missing[*]} " == *" gcloud "* ]]; then
+  echo -e "\033[31mError: gcloud is required but not installed\033[0m" >&2
+  exit 1
+elif [ ${#missing[@]} -ne 0 ]; then
+  echo -e "\033[33mWarning: missing tools: ${missing[*]}\033[0m" >&2
+fi
+
+if [ "$configure_gcloud" = true ]; then
+  gcloud config set project infra-interview-0232
+  gcloud auth application-default set-quota-project infra-interview-0232
+fi
+
+gcloud auth configure-docker us-central1-docker.pkg.dev
